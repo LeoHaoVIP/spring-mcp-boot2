@@ -11,25 +11,51 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.github.leohaovip</groupId>
+    <groupId>io.github.leohaovip</groupId>
     <artifactId>spring-mcp-compat</artifactId>
-    <version>0.1.0</version>
+    <version>1.0.0</version>
     <packaging>jar</packaging>
 
     <name>spring-mcp-compat</name>
     <description>
-        Zero-dependency MCP server starter for Spring Boot 2.5 / Java 8.
-        Expose any @McpTool-annotated method as a standard MCP endpoint.
+        MCP server for Spring Boot 2.x / Java 8 projects.
+        Expose any service method as a standard MCP tool with two annotations.
+        No new dependencies, no migration to Spring Boot 3.
     </description>
+    <url>https://github.com/LeoHaoVIP/spring-mcp-compat</url>
+
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>LeoHaoVIP</id>
+            <name>Wenhao Zhao</name>
+            <url>https://github.com/LeoHaoVIP</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/LeoHaoVIP/spring-mcp-compat.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/LeoHaoVIP/spring-mcp-compat.git</developerConnection>
+        <url>https://github.com/LeoHaoVIP/spring-mcp-compat</url>
+        <tag>v1.0.0</tag>
+    </scm>
 
     <properties>
         <java.version>1.8</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.parameters>true</maven.compiler.parameters>
     </properties>
 
     <dependencies>
         <!-- 只用到 starter-web 的传递依赖（spring-web / spring-webmvc / spring-boot-autoconfigure /
-             jackson）。标 optional，不强制使用方引入 Web 依赖。 -->
+             jackson）。标 optional，使用方本来就有 Web，不会被强行引入。 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
@@ -47,8 +73,87 @@
                     <target>1.8</target>
                     <!-- 必须：@McpTool 参数名靠这个 -->
                     <parameters>true</parameters>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+
+            <!-- 示例类不进入发布的 jar -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>com/example/mcp/example/**</exclude>
+                    </excludes>
                 </configuration>
             </plugin>
         </plugins>
     </build>
+
+    <!--
+      发布用：mvn -P release clean deploy
+      触发 sources / javadoc / gpg 签名。日常构建不受影响。
+    -->
+    <profiles>
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>3.2.1</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals><goal>jar-no-fork</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>3.3.2</version>
+                        <configuration>
+                            <encoding>UTF-8</encoding>
+                            <charset>UTF-8</charset>
+                            <doclint>none</doclint>
+                            <quiet>true</quiet>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals><goal>jar</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>1.6</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals><goal>sign</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.4.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>true</autoPublish>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

@@ -30,11 +30,25 @@ public Map<String, Object> getWeather(
 
 ## 快速开始
 
-**1. 拷源码**
+**1. 加依赖**
 
-把 `src/main/java/com/example/mcp/`（去掉 `example/`）和 `src/main/resources/META-INF/spring.factories` 拷进工程。
+```xml
+<dependency>
+    <groupId>io.github.leohaovip</groupId>
+    <artifactId>spring-mcp-compat</artifactId>
+    <version>1.0.0</version>
+</dependency>
+```
 
-> Boot 2.7+ / 3.x 改用 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`。2.5 只认 `spring.factories`，且必须**追加**不能覆盖。
+内网或离线环境，从 [Releases](https://github.com/LeoHaoVIP/spring-mcp-compat/releases) 下载 jar 装进本地仓库：
+
+```bash
+mvn install:install-file -Dfile=spring-mcp-compat-1.0.0.jar \
+  -DgroupId=io.github.leohaovip -DartifactId=spring-mcp-compat \
+  -Dversion=1.0.0 -Dpackaging=jar
+```
+
+它只依赖 `spring-boot-starter-web`（标了 `optional`），不会往你工程里拖新 jar。
 
 **2. 加配置**
 
