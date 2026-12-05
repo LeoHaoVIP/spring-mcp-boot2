@@ -1,10 +1,126 @@
-# Spring MCP Annotation Starter (Java 8 / Boot 2.5)
+# spring-mcp-boot2
 
-在 **Spring Boot 2.5.x / Java 8** 项目里，用注解把现有方法直接暴露为标准 MCP Server。
+> **给 Spring Boot 2.x / Java 8 项目加 MCP 能力，不用升级到 Boot 3。**
+>
+> 在现有 Service 上打注解，服务直接变成标准 MCP Server。零新增依赖。
 
-**注解签名与 Spring AI 2.x 官方完全一致**，将来迁到 Java 21 项目只改 import，业务代码零改动。
+---
 
-零新增依赖——只用项目已有的 `spring-boot-starter-web` + Jackson。
+## 这个项目解决什么问题
+
+Spring AI 从 1.0 起要求 **Java 17 + Spring Boot 3**。一个跑了三五年的 Boot 2.5 项目想接 Claude、Cursor、Dify，
+面前通常只有两条路：
+
+| 路 | 代价 |
+|---|---|
+| 升级 Boot 2 → 3 | `javax.*` → `jakarta.*` 全量改，Spring Security / Springfox / 第三方 SDK 逐个适配。几周起步，线上回归风险高 |
+| 另写一个网关服务 | 新起一个 Boot 3 进程，通过 HTTP 反向调老接口。多一跳网络、多一套部署、粒度还被 Controller 卡死 |
+
+**这个项目给第三条路：不迁移、不起新服务，只加注解。**
+
+```java
+@McpTool(name = "nearest_to_coast", description = "找出距海岸线最近的目标。用于回答'离海岸最近的是哪个'。")
+public Map<String, Object> nearestToCoast(
+        @McpToolParam(description = "返回前 N 个，省略为 1") Integer limit) {
+    return gisService.nearestToCoast(limit == null ? 1 : limit);   // 原有代码，一行没改
+}
+```
+
+重启之后 `POST /mcp` 就是一个标准 MCP 端点，Claude / Cursor / Dify / 任何 MCP 客户端连上就能看到这个工具。
+
+---
+
+## 为什么是"零新增依赖"
+
+它只用到你项目里**本来就有**的东西：
+
+```
+spring-core  spring-beans  spring-context  spring-web  spring-aop
+spring-boot  spring-boot-autoconfigure  jackson
+```
+
+全部是 `spring-boot-starter-web` 的传递依赖。对离线环境、老旧网络、依赖治理严格的项目，这是决定性的——
+
+**不需要拉任何新 jar，把源码拷进工程就能编译。**
+
+---
+
+## 30 秒上手
+
+### 1. 拷源码
+
+把 `src/main/java/com/example/mcp/` 和 `src/main/resources/META-INF/spring.factories` 拷进你的工程。
+
+### 2. 加配置
+
+```yaml
+spring:
+  ai:
+    mcp:
+      server:
+        name: your-service
+        version: 1.0.0
+
+mcp:
+  ext:
+    auth-token: ***
+```
+
+### 3. 加注解
+
+```java
+@McpTool(name = "count_targets", description = "统计当前时刻的目标总数")
+public Map<String, Object> countTargets(
+        @McpToolParam(description = "plane / ship / all", required = false) String type) {
+    return targetService.count(type);
+}
+```
+
+启动，完成。
+
+---
+
+## 它做了什么
+
+| 能力 | 实现 |
+|---|---|
+| MCP 协议 | Streamable HTTP + JSON-RPC 2.0，单端点 `POST /mcp` |
+| 工具定义 | 反射生成 JSON Schema，含 required / default / enum |
+| 参数绑定 | 标量、枚举、List、Map、POJO、Optional、BigDecimal 全覆盖 |
+| 结果序列化 | **流式限长**，峰值内存 = 上限而非结果大小 |
+| 超时 | 独立线程池 + `Future.get`，工具卡死不影响主业务 |
+| AOP | 适配 JDK / CGLIB 代理，`@Transactional` 不会失效 |
+| 认证 | Bearer token，常量时间比较 |
+
+### 与 Spring AI 2.x 对齐
+
+**注解签名逐属性一致**，将来迁到 Java 21 项目只改两行 import：
+
+```java
+- import com.example.mcp.annotation.McpTool;
+- import com.example.mcp.annotation.McpToolParam;
++ import org.springframework.ai.mcp.annotation.McpTool;
++ import org.springframework.ai.mcp.annotation.McpToolParam;
+```
+
+配置前缀也对齐官方（`spring.ai.mcp.server.*`），yml 不用改。我们独有的扩展项单独放在 `mcp.ext.*`，
+故意不混进官方命名空间——见 [为什么扩展项要独立](#为什么扩展项要独立)。
+
+---
+
+## 它不是什么
+
+**不是 Spring AI 的替代品。** 它只实现了 MCP Server 的 `tools` 一部分：
+
+| 没有 | 影响 |
+|---|---|
+| `resources` / `prompts` / `completions` | 不能暴露"可读的资源"，只能调工具 |
+| SSE 流式响应 | 长任务看不到中间进度（纯 JSON 响应） |
+| 会话管理 | 无状态，好处是多实例好扩 |
+| 2026-07-28 modern 协议 | 只支持带 `initialize` 的版本（2024-11-05 / 2025-03-26） |
+| OAuth 授权 | 只有 Bearer token，客户端若强制走 OAuth（如 QwenPaw）会握手失败 |
+
+如果你能升到 Boot 3，**直接用官方 Spring AI**，别用这个。
 
 ---
 
@@ -434,7 +550,7 @@ ordered 批先执行 → 我们拿到的是**代理**而不是原始 Bean。
 
 ---
 
-## 十一、怎么测
+## 十、怎么测
 
 三种方式，从轻到重：
 
@@ -481,7 +597,7 @@ npx @modelcontextprotocol/inspector
 
 ---
 
-## 十二、最小依赖
+## 十一、最小依赖
 
 ```xml
 <dependency>
@@ -491,3 +607,18 @@ npx @modelcontextprotocol/inspector
 ```
 
 够了。`spring-core/beans/context/aop`、`spring-boot-autoconfigure`、Jackson 全是它的传递依赖。
+---
+
+## 环境要求
+
+| 项 | 版本 |
+|---|---|
+| JDK | 8+（在 8 和 21 上验证过） |
+| Spring Boot | 2.5.x（2.7.x 应该也行，未测） |
+| 编译 | **必须开 `-parameters`**，`spring-boot-starter-parent` 默认已开 |
+
+---
+
+## 许可
+
+MIT（待补 LICENSE 文件）
