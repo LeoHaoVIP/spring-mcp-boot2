@@ -1,6 +1,6 @@
 # spring-mcp-compat
 
-> **让还在 Spring Boot 2.x / Java 8 上的项目也能接 MCP，不用升级到 Boot 3。**
+> **让还在 Spring Boot 2.x / Java 8 上的项目也能接 MCP，不用升级到 Spring Boot 3。**
 >
 > 在现有 Service 方法上打两个注解，服务就变成标准 MCP Server。零新增依赖。
 
@@ -179,7 +179,7 @@ JDK 8 + Spring Boot 2.5.6，`--release 8 -parameters` 编译，全部为实跑�
 
 启动日志出现 `Bean 'mcpToolRegistry' ... is not eligible for getting processed by all BeanPostProcessors` 是**正常现象**——BPP 用 `static @Bean` 注册，注册表本身不需要被代理，不影响功能。
 
-**如果你能升到 Boot 3，直接用官方 Spring AI，别用这个。**
+**如果你能升级到 Spring Boot 3，直接用官方 Spring AI，别用这个。**
 
 ---
 

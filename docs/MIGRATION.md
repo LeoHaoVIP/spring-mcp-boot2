@@ -1,6 +1,6 @@
 # 与 Spring AI 2.x 的对照
 
-这个项目是 Spring AI MCP Server 注解体系的一个**减配实现**，目标只有一个：让 Boot 2.x / Java 8 项目用上同一套写法。
+这个项目是 Spring AI MCP Server 注解体系的一个**减配实现**，目标只有一个：让 Spring Boot 2.x / Java 8 项目用上同一套写法。
 
 ---
 
@@ -91,9 +91,9 @@ modern 协议去掉了 `initialize`，改用 `server/discover`。遇到这类客
 
 ## 什么时候该用官方
 
-**能升到 Boot 3 就用官方。** 这个项目存在的唯一理由是"升不上去"。
+**能升级到 Spring Boot 3 就用官方。** 这个项目存在的唯一理由是"升不上去"。
 
 具体判断：
 
-- 如果 `javax.*` 只用了 servlet / annotation / validation / websocket，迁移量可控 → 建议迁 Boot 3，换来完整的 Spring AI 生态
+- 如果 `javax.*` 只用了 servlet / annotation / validation / websocket，迁移量可控 → 建议迁移到 Spring Boot 3，换来完整的 Spring AI 生态
 - 如果有闭源 SDK、Springfox、自定义 Security 配置，或者有不能动的生产回归窗口 → 用这个
