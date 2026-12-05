@@ -193,7 +193,13 @@ JDK 8 + Spring Boot 2.5.6，`--release 8 -parameters` 编译，全部为实跑�
 
 工具名全局唯一，重名覆盖并打警告。同类多实例只注册第一个。
 
-启动日志出现 `Bean 'mcpToolRegistry' ... is not eligible for getting processed by all BeanPostProcessors` 是**正常现象**——BPP 用 `static @Bean` 注册，注册表本身不需要被代理，不影响功能。
+启动时会有若干条 `Bean 'mcpToolRegistry' ... is not eligible for getting processed by all BeanPostProcessors` 的 INFO 日志，**属正常现象**——BPP 用 `static @Bean` 注册，注册表本身不需要被代理，不影响功能。嫌吵可以单独关掉：
+
+```yaml
+logging:
+  level:
+    org.springframework.context.support.PostProcessorRegistrationDelegate: WARN
+```
 
 **如果你能升级到 Spring Boot 3，直接用官方 Spring AI，别用这个。**
 
