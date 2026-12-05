@@ -1,0 +1,29 @@
+server:
+  port: 18080
+  address: 127.0.0.1
+
+spring:
+  main:
+    banner-mode: off
+  ai:
+    mcp:
+      server:
+        enabled: true
+        name: demo-situation
+        version: 1.0.0
+        streamable-http:
+          mcp-endpoint: /mcp
+
+mcp:
+  ext:
+    # 测试阶段留空，curl 不用带 token。生产必须设置。
+    auth-token: ""
+    max-result-bytes: 1048576
+    tool-timeout: 10s
+    tool-pool-size: 4
+    tool-queue-capacity: 20
+
+logging:
+  level:
+    root: WARN
+    com.example.mcp: INFO

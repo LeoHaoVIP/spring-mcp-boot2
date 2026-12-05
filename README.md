@@ -434,7 +434,54 @@ ordered 批先执行 → 我们拿到的是**代理**而不是原始 Bean。
 
 ---
 
-## 十、最小依赖
+## 十一、怎么测
+
+三种方式，从轻到重：
+
+### 1. curl（最快）
+
+服务起来后：
+
+```bash
+# 列工具
+curl -s -X POST http://127.0.0.1:8080/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+
+# 调工具
+curl -s -X POST http://127.0.0.1:8080/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call",
+       "params":{"name":"count_targets","arguments":{"type":"ship"}}}'
+```
+
+带认证加 `-H "Authorization: Bearer <token>"`。
+
+### 2. 一键脚本
+
+仓库里 `examples/test-mcp.sh`，跑 7 个用例（含错误路径）：
+
+```bash
+bash examples/test-mcp.sh http://127.0.0.1:8080/mcp <token>
+```
+
+### 3. MCP Inspector（可视化）
+
+```bash
+npx @modelcontextprotocol/inspector
+```
+
+打开 `http://localhost:6274`，Transport 选 **Streamable HTTP**，URL 填你的 `/mcp` 地址。
+
+能列出全部工具、点按钮调用、看请求响应原文。调 schema 时最直观。
+
+---
+
+示例应用见 `examples/demo/`，跑起来就能按上面三种方式测。
+
+---
+
+## 十二、最小依赖
 
 ```xml
 <dependency>
