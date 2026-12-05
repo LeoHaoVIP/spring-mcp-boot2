@@ -1,0 +1,29 @@
+# build output
+out/
+target/
+build/
+*.class
+*.jar
+*.war
+
+# distribution zips
+*.zip
+
+# scratch
+sources.txt
+r*.txt
+s*.txt
+result.txt
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
