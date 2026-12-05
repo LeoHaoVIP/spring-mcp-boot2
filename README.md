@@ -50,6 +50,8 @@ mvn install:install-file -Dfile=spring-mcp-compat-1.0.0.jar \
 
 它只依赖 `spring-boot-starter-web`（标了 `optional`），不会往你工程里拖新 jar。
 
+> 发布到 Maven Central 之后，这一条 `<dependency>` 就能直接从中央仓库解析，不用再手动安装。发版流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
+
 **2. 加配置**
 
 ```yaml
