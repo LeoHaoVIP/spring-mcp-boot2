@@ -1,8 +1,8 @@
 # spring-mcp-compat
 
-> **让还在 Spring Boot 2.x / Java 8 上的项目也能接 MCP，不用升级到 Spring Boot 3。**
+> **给不能加依赖的 Spring Boot 2.x / Java 8 项目加 MCP 能力。**
 >
-> 在现有 Service 方法上打两个注解，服务就变成标准 MCP Server。零新增依赖。
+> 一个注解把现有方法变成 MCP 工具。零新增依赖、不引入第二个容器、注解对齐 Spring AI 2.x。
 
 ![架构](docs/architecture.png)
 
@@ -25,6 +25,71 @@ public Map<String, Object> getWeather(
 ```
 
 重启后 `POST /mcp` 就是标准 MCP 端点。
+
+---
+
+## 适用场景
+
+四个条件同时成立，这个项目才是正确选择：
+
+| 条件 | 为什么 |
+|---|---|
+| **加一个 jar 要走审批** | 依赖治理严、要过安全审计，或者纯内网拉不到中央仓库 |
+| **不想引入第二个容器** | 老项目排障已经够难，再加一套生命周期和配置文件，出问题先要判断是谁的 |
+| **只需要 tools** | 把现有方法暴露给模型调用，不需要 resources / prompts / stdio |
+| **可能一两年内升 Spring Boot 3** | 注解对齐 Spring AI，到时候换两行 import，业务代码不动 |
+
+反过来，以下情况**请直接用别的方案**：
+
+- 要 `resources` / `prompts` / `stdio` → [SolonMCP](https://solon.noear.org/article/learn-solon-ai-mcp)
+- 项目本身就在用 Solon → SolonMCP
+- 能直接升 Spring Boot 3 → 官方 Spring AI
+- 要内置 MCP 客户端或 Agent 编排 → Solon AI 全家桶
+
+---
+
+## 和 SolonMCP 的关系
+
+[SolonMCP](https://solon.noear.org/article/learn-solon-ai-mcp)（`org.noear:solon-ai-mcp`）解决的是同一个问题，功能比这个项目完整得多：tools + resources + prompts、四种传输、内置客户端、Agent 编排、Apache-2.0、商业公司维护。
+
+**先说明白：如果你能接受它的接入方式，就用它。**
+
+差别在接入形态。它嵌进 Spring Boot 时，是在你的进程里**再起一个 Solon 容器**：
+
+```java
+@PostConstruct
+public void start() {
+    Solon.start(McpServerConfig.class, new String[]{"--cfg=mcpserver.yml"});
+}
+
+@Bean
+public FilterRegistrationBean mcpServerFilter() {
+    filter.addUrlPatterns("/mcp/*");
+    filter.setFilter(new SolonServletFilter());
+}
+```
+
+于是同一个进程里跑着 Spring 和 Solon：两套生命周期、两份配置文件、两套日志体系。
+
+这个项目走另一条路——一个 jar，Spring 自动配置扫到 `@McpTool` 就注册，没有第二个容器、没有第二份配置。
+
+| | 这个项目 | SolonMCP |
+|---|---|---|
+| 新增依赖 | **0** | Solon 全家桶 |
+| 运行时容器 | 只有 Spring | Spring + Solon |
+| 配置文件 | `application.yml` | `mcpserver.yml` + `application.yml` |
+| 接入代码 | 一个注解 | 注解 + 配置类 + Servlet Filter |
+| tools | 有 | 有 |
+| resources / prompts | 无 | 有 |
+| stdio / SSE | 无 | 有 |
+| MCP 客户端 | 无 | 有 |
+| Agent 编排 | 无 | 有 |
+| 注解风格 | 对齐 Spring AI | Solon 风格 |
+| 维护者 | 个人项目 | 公司，Gitee GVP |
+
+它的功能覆盖面远超这个项目。这个项目只在一个很窄的缝里活着：**不能加依赖、不想加容器、只要 tools、想留升级后路**。
+
+缝窄，但这几条在真实的老系统里经常同时成立。
 
 ---
 
@@ -190,6 +255,8 @@ JDK 8 + Spring Boot 2.5.6，`--release 8 -parameters` 编译，全部为实跑�
 | 会话管理 | 无状态，多实例好扩，但没有续接上下文 |
 | 2026-07-28 modern 协议 | 只支持带 `initialize` 握手的版本（2024-11-05 / 2025-03-26） |
 | OAuth 授权 | 见上一节 |
+
+前两项（`resources` / `prompts`）和 SSE，[SolonMCP](#和-solonmcp-的关系) 都有。这些不是没能力做，是这个项目的取舍——只做最小的 tools。
 
 工具名全局唯一，重名覆盖并打警告。同类多实例只注册第一个。
 
