@@ -13,6 +13,8 @@
 Spring AI 从 1.0 起要求 **Java 17 + Spring Boot 3**。一个跑了三五年的 Boot 2.5 项目想接 Claude、Cursor、Dify，
 面前通常只有两条路：
 
+![三条路对比](docs/three-paths.png)
+
 | 路 | 代价 |
 |---|---|
 | 升级 Boot 2 → 3 | `javax.*` → `jakarta.*` 全量改，Spring Security / Springfox / 第三方 SDK 逐个适配。几周起步，线上回归风险高 |
@@ -325,6 +327,8 @@ public Map<String, Object> nearestToCoast(
 ---
 
 ## 四、已验证
+
+![实测数据](docs/benchmarks.png)
 
 Java 8 + Spring Boot 2.5.6 + Jackson 2.12.5，`--release 8 -parameters` 编译运行：
 
