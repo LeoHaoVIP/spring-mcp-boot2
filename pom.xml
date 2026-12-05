@@ -12,11 +12,11 @@
     </parent>
 
     <groupId>com.github.leohaovip</groupId>
-    <artifactId>spring-mcp-boot2</artifactId>
+    <artifactId>spring-mcp-compat</artifactId>
     <version>0.1.0</version>
     <packaging>jar</packaging>
 
-    <name>spring-mcp-boot2</name>
+    <name>spring-mcp-compat</name>
     <description>
         Zero-dependency MCP server starter for Spring Boot 2.5 / Java 8.
         Expose any @McpTool-annotated method as a standard MCP endpoint.

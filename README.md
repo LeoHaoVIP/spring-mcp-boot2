@@ -1,6 +1,6 @@
-# spring-mcp-boot2
+# spring-mcp-compat
 
-> **给 Spring Boot 2.x / Java 8 项目加 MCP 能力，不用升级到 Boot 3。**
+> **让还在 Spring Boot 2.x / Java 8 上的项目也能接 MCP，不用升级到 Boot 3。**
 >
 > 在现有 Service 上打注解，服务直接变成标准 MCP Server。零新增依赖。
 
