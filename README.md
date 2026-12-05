@@ -4,6 +4,8 @@
 >
 > 在现有 Service 上打注解，服务直接变成标准 MCP Server。零新增依赖。
 
+![架构](docs/architecture.png)
+
 ---
 
 ## 这个项目解决什么问题
@@ -91,6 +93,34 @@ public Map<String, Object> countTargets(
 | 超时 | 独立线程池 + `Future.get`，工具卡死不影响主业务 |
 | AOP | 适配 JDK / CGLIB 代理，`@Transactional` 不会失效 |
 | 认证 | Bearer token，常量时间比较 |
+
+### 一次调用怎么走
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as AI 客户端
+    participant E as McpEndpointController
+    participant R as ToolRegistry
+    participant S as 你的 Service
+
+    C->>E: POST /mcp initialize
+    E-->>C: protocolVersion + capabilities
+
+    C->>E: POST /mcp tools/list
+    E->>R: list()
+    R-->>E: name / description / inputSchema
+    E-->>C: tools[]
+
+    C->>E: POST /mcp tools/call {name, arguments}
+    E->>R: call(name, args)
+    R->>R: 参数类型转换
+    R->>S: 反射调用（走 AOP 代理）
+    S-->>R: 返回值
+    R->>R: 流式序列化（限长截断）
+    R-->>E: {content, isError}
+    E-->>C: JSON-RPC result
+```
 
 ### 与 Spring AI 2.x 对齐
 
