@@ -16,89 +16,97 @@ import java.util.Map;
  * 只需把两个 import 换成 org.springframework.ai.mcp.annotation.*，
  * 下面这些方法一个字都不用改。
  *
- * <p>这个类可以整个删掉。
+ * <p>这个类可以整个删掉，换成你自己的 Service。
  */
 @Service
 public class DemoTools {
 
     @McpTool(
-            name = "count_targets",
-            description = "统计某一时刻的目标总数。用于回答'现在有多少目标'这类问题。不传类型则统计全部。",
-            title = "目标计数",
+            name = "get_weather",
+            description = "查询指定城市的当前天气。用于回答'今天天气怎么样'这类问题。",
+            title = "天气查询",
             annotations = @McpTool.McpAnnotations(
                     readOnlyHint = true,
                     destructiveHint = false,
                     idempotentHint = true,
                     openWorldHint = false))
-    public Map<String, Object> countTargets(
-            @McpToolParam(description = "目标类型：plane / ship / all，省略为 all", required = false)
-                    String type) {
+    public Map<String, Object> getWeather(
+            @McpToolParam(description = "城市名，如 上海 / 北京，省略为上海", required = false)
+                    String city) {
 
-        // 真实项目里换成：return targetService.count(type);
+        // 真实项目里换成：return weatherService.query(city);
         Map<String, Object> r = new LinkedHashMap<String, Object>();
-        r.put("total", 3482);
-        r.put("type", type == null ? "all" : type);
-        r.put("snapshotTime", "2026-12-05T14:32:11+08:00");
+        r.put("city", city == null ? "上海" : city);
+        r.put("temperature", 18);
+        r.put("condition", "多云");
+        r.put("humidity", 62);
+        r.put("updatedAt", "2026-12-06T08:00:00+08:00");
         return r;
     }
 
     @McpTool(
-            name = "nearest_to_coast",
-            description = "找出距海岸线最近的目标。用于回答'离海岸最近的是哪个'这类问题。"
-                    + "返回目标 ID、名称、坐标和距海岸公里数。",
-            title = "最近海岸目标",
+            name = "get_latest_news",
+            description = "获取最新新闻列表。用于回答'最近有什么新闻'这类问题。",
+            title = "最新新闻",
             generateOutputSchema = true,
             annotations = @McpTool.McpAnnotations(
                     readOnlyHint = true,
                     destructiveHint = false,
                     idempotentHint = true,
                     openWorldHint = false))
-    public Map<String, Object> nearestToCoast(
-            @McpToolParam(description = "返回前 N 个，省略为 1", required = false)
+    public Map<String, Object> getLatestNews(
+            @McpToolParam(description = "分类：tech / finance / sports，省略为 all", required = false)
+                    String category,
+            @McpToolParam(description = "返回条数，省略为 5", required = false)
                     Integer limit) {
 
-        // 真实项目里换成：return gisService.nearestToCoast(limit == null ? 1 : limit);
-        List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
-        Map<String, Object> row = new LinkedHashMap<String, Object>();
-        row.put("id", "413123456");
-        row.put("name", "浙岱渔12345");
-        row.put("lon", 122.31);
-        row.put("lat", 30.15);
-        row.put("kmToCoast", 12.4);
-        rows.add(row);
+        // 真实项目里换成：return newsService.latest(category, limit);
+        int n = limit == null ? 5 : Math.max(1, Math.min(limit.intValue(), 20));
 
-        int n = limit == null ? 1 : Math.min(limit.intValue(), rows.size());
+        List<Map<String, Object>> items = new ArrayList<Map<String, Object>>();
+        for (int i = 0; i < n; i++) {
+            Map<String, Object> item = new LinkedHashMap<String, Object>();
+            item.put("id", "n-" + (1000 + i));
+            item.put("title", "示例新闻标题 " + (i + 1));
+            item.put("source", "示例来源");
+            item.put("category", category == null ? "all" : category);
+            item.put("publishedAt", "2026-12-06T07:" + (10 + i) + ":00+08:00");
+            items.add(item);
+        }
+
         Map<String, Object> r = new LinkedHashMap<String, Object>();
-        r.put("items", rows.subList(0, Math.max(n, 1)));
+        r.put("items", items);
+        r.put("total", 42);
+        r.put("hasMore", Boolean.TRUE);
+        r.put("nextOffset", Integer.valueOf(n));
         return r;
     }
 
     @McpTool(
-            name = "get_track",
-            description = "取一个目标在指定时间窗内的历史轨迹点。用于绘制运动轨迹。",
+            name = "search_news",
+            description = "按关键词搜索新闻，支持分页。结果较多时用 offset 翻页。",
+            title = "新闻搜索",
             annotations = @McpTool.McpAnnotations(
                     readOnlyHint = true,
                     destructiveHint = false,
                     idempotentHint = true,
                     openWorldHint = false))
-    public Map<String, Object> getTrack(
-            @McpToolParam(description = "目标 ID") String targetId,
-            @McpToolParam(description = "回溯小时数，省略为 6", required = false)
-                    Integer hours,
-            @McpToolParam(description = "抽稀后最大点数，省略为 500", required = false)
-                    Integer maxPoints) {
+    public Map<String, Object> searchNews(
+            @McpToolParam(description = "搜索关键词") String keyword,
+            @McpToolParam(description = "每页条数，最多 50，省略为 10", required = false)
+                    Integer limit,
+            @McpToolParam(description = "偏移量，从 0 开始，省略为 0", required = false)
+                    Integer offset) {
 
-        // 真实项目里换成：return trackService.getTrack(targetId, hours, maxPoints);
-        List<double[]> points = new ArrayList<double[]>();
-        points.add(new double[]{122.10, 30.02});
-        points.add(new double[]{122.22, 30.09});
-        points.add(new double[]{122.31, 30.15});
+        // 真实项目里换成：return newsService.search(keyword, limit, offset);
+        int size = limit == null ? 10 : Math.max(1, Math.min(limit.intValue(), 50));
+        int from = offset == null ? 0 : Math.max(0, offset.intValue());
 
         Map<String, Object> r = new LinkedHashMap<String, Object>();
-        r.put("targetId", targetId);
-        r.put("hours", hours == null ? 6 : hours);
-        r.put("maxPoints", maxPoints == null ? 500 : maxPoints);
-        r.put("points", points);
+        r.put("keyword", keyword);
+        r.put("offset", Integer.valueOf(from));
+        r.put("limit", Integer.valueOf(size));
+        r.put("matched", 128);
         return r;
     }
 }

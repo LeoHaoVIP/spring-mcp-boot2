@@ -23,10 +23,10 @@ Spring AI 从 1.0 起要求 **Java 17 + Spring Boot 3**。一个跑了三五年�
 **这个项目给第三条路：不迁移、不起新服务，只加注解。**
 
 ```java
-@McpTool(name = "nearest_to_coast", description = "找出距海岸线最近的目标。用于回答'离海岸最近的是哪个'。")
-public Map<String, Object> nearestToCoast(
-        @McpToolParam(description = "返回前 N 个，省略为 1") Integer limit) {
-    return gisService.nearestToCoast(limit == null ? 1 : limit);   // 原有代码，一行没改
+@McpTool(name = "get_weather", description = "查询指定城市的当前天气。用于回答'今天天气怎么样'。")
+public Map<String, Object> getWeather(
+        @McpToolParam(description = "城市名，省略为上海", required = false) String city) {
+    return weatherService.query(city == null ? "上海" : city);   // 原有代码，一行没改
 }
 ```
 
@@ -73,10 +73,10 @@ mcp:
 ### 3. 加注解
 
 ```java
-@McpTool(name = "count_targets", description = "统计当前时刻的目标总数")
-public Map<String, Object> countTargets(
-        @McpToolParam(description = "plane / ship / all", required = false) String type) {
-    return targetService.count(type);
+@McpTool(name = "get_latest_news", description = "获取最新新闻列表")
+public Map<String, Object> latestNews(
+        @McpToolParam(description = "tech / finance / sports，省略为 all", required = false) String category) {
+    return newsService.latest(category);
 }
 ```
 
@@ -219,7 +219,7 @@ spring:
     mcp:
       server:
         enabled: true
-        name: situation-awareness
+        name: weather-service
         version: 1.0.0
         streamable-http:
           mcp-endpoint: /mcp
@@ -281,19 +281,22 @@ unzip -p <spring-ai-autoconfigure-mcp-server-common>.jar \
 
 ```java
 @McpTool(
-        name = "nearest_to_coast",
-        description = "找出距海岸线最近的目标。用于回答'离海岸最近的是哪个'这类问题。",
-        title = "最近海岸目标",
+        name = "search_news",
+        description = "按关键词搜索新闻，支持分页。用于回答'帮我找关于 X 的新闻'这类问题。",
+        title = "新闻搜索",
         generateOutputSchema = true,
         annotations = @McpTool.McpAnnotations(
                 readOnlyHint = true,
                 destructiveHint = false,
                 idempotentHint = true,
                 openWorldHint = false))
-public Map<String, Object> nearestToCoast(
-        @McpToolParam(description = "返回前 N 个，省略为 1", required = false)
-                Integer limit) {
-    return gisService.nearestToCoast(limit == null ? 1 : limit);   // 原代码
+public Map<String, Object> searchNews(
+        @McpToolParam(description = "搜索关键词") String keyword,
+        @McpToolParam(description = "每页条数，最多 50，省略为 10", required = false)
+                Integer limit,
+        @McpToolParam(description = "偏移量，从 0 开始，省略为 0", required = false)
+                Integer offset) {
+    return newsService.search(keyword, limit, offset);   // 原代码
 }
 ```
 
@@ -338,37 +341,74 @@ TEST COMPILE OK
 
 === 2. tools/list ===
 {
-  "name" : "count_targets",
-  "title" : "目标计数",
-  "description" : "统计某一时刻的目标总数...",
+  "name" : "get_latest_news",
+  "title" : "最新新闻",
+  "description" : "获取最新新闻列表。用于回答'最近有什么新闻'这类问题。",
   "inputSchema" : {
     "type" : "object",
     "properties" : {
-      "type" : { "type" : "string", "description" : "目标类型：plane / ship / all，省略为 all" }
+      "category" : { "type" : "string", "description" : "分类：tech / finance / sports，省略为 all" },
+      "limit" : { "type" : "integer", "description" : "返回条数，省略为 5" }
     },
     "additionalProperties" : false
   },
+  "outputSchema" : { "type" : "object", "additionalProperties" : true },
   "annotations" : {
     "readOnlyHint" : true, "destructiveHint" : false,
     "idempotentHint" : true, "openWorldHint" : false
   }
 },
 {
-  "name" : "nearest_to_coast",
-  "title" : "最近海岸目标",
+  "name" : "search_news",
+  "title" : "新闻搜索",
   ...
-  "outputSchema" : { "type" : "object", "additionalProperties" : true },
+  "inputSchema" : {
+    "type" : "object",
+    "properties" : {
+      "keyword" : { "type" : "string", "description" : "搜索关键词" },
+      "limit" : { "type" : "integer", "description" : "每页条数，最多 50，省略为 10" },
+      "offset" : { "type" : "integer", "description" : "偏移量，从 0 开始，省略为 0" }
+    },
+    "required" : [ "keyword" ],
+    "additionalProperties" : false
+  },
   ...
 }
 
-=== 6. 缺必填参数 ===  -32602 Missing required argument 'targetId'
-=== 7. 未知工具 ===    -32602 Unknown tool
-=== 8. 未知方法 ===    -32601 Method not found
+=== 3. tools/call get_weather(city=上海) ===
+{
+  "jsonrpc" : "2.0",
+  "id" : 3,
+  "result" : {
+    "content" : [ {
+      "type" : "text",
+      "text" : "{\"city\":\"上海\",\"temperature\":18,\"condition\":\"多云\",\"humidity\":62,\"updatedAt\":\"2026-12-06T08:00:00+08:00\"}"
+    } ],
+    "isError" : false
+  }
+}
+
+=== 5. tools/call search_news(字符串数字需转 int) ===
+{
+  "jsonrpc" : "2.0",
+  "id" : 5,
+  "result" : {
+    "content" : [ {
+      "type" : "text",
+      "text" : "{\"keyword\":\"AI\",\"offset\":0,\"limit\":3,\"matched\":128}"
+    } ],
+    "isError" : false
+  }
+}
+
+=== 6. 缺必填参数 ===  -32602 Missing required argument 'keyword' for tool 'search_news'
+=== 7. 未知工具 ===    -32602 Unknown tool: no_such_tool
+=== 8. 未知方法 ===    -32601 Method not found: no/such/method
 === 9. notification === null（正确，不回包）
 
 AUTO-CONFIG OK
   tools registered : 3
-  tool names       : count_targets, get_track, nearest_to_coast
+  tool names       : get_latest_news, get_weather, search_news
 ```
 
 第二段说明：只注册 `@Configuration` + 业务 Bean，BeanPostProcessor 自动扫到 3 个工具。项目里不需要写注册代码。
@@ -398,7 +438,7 @@ case2 的输出精确停在 1MB，case3 精确停在 8MB——上限是硬的。
 
 工具方法自己把 10 万行查进内存的那部分，这里管不了。case3 的堆增长 191MB 就是数据本身。
 
-**真要压内存，得在工具侧做**：SQL 带 `LIMIT`、轨迹抽稀、按时间窗切片。
+**真要压内存，得在工具侧做**：SQL 带 `LIMIT`、字段裁剪、按时间窗切片。
 
 ### 还有一个更重要的问题：5MB 给谁看
 
@@ -412,10 +452,11 @@ case2 的输出精确停在 1MB，case3 精确停在 8MB——上限是硬的。
 如果这 5MB 是给 Agent 用的，正确做法是**工具分页**：
 
 ```java
-@McpTool(name = "list_tracks", description = "分页查询轨迹。单页最多 500 条，用 offset 翻页。")
-public Map<String, Object> listTracks(
+@McpTool(name = "search_news", description = "按关键词搜索新闻，支持分页。单页最多 50 条。")
+public Map<String, Object> searchNews(
+        @McpToolParam(description = "搜索关键词") String keyword,
         @McpToolParam(description = "偏移量，从 0 开始") int offset,
-        @McpToolParam(description = "每页条数，最大 500") int limit) { ... }
+        @McpToolParam(description = "每页条数，最大 50") int limit) { ... }
 ```
 
 返回里带 `total` / `hasMore` / `nextOffset`，模型自己翻页。
@@ -602,7 +643,7 @@ curl -s -X POST http://127.0.0.1:8080/mcp \
 curl -s -X POST http://127.0.0.1:8080/mcp \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call",
-       "params":{"name":"count_targets","arguments":{"type":"ship"}}}'
+       "params":{"name":"get_weather","arguments":{"city":"上海"}}}'
 ```
 
 带认证加 `-H "Authorization: Bearer <token>"`。

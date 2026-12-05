@@ -84,7 +84,7 @@ public class ToolRegistry {
         return byName.size();
     }
 
-    /** 诊断用：返回某个工具的目标对象实际类型名（可用于确认 AOP 代理是否生效）。 */
+    /** 诊断用：返回某个工具的被调用对象实际类型名（可用于确认 AOP 代理是否生效）。 */
     public String targetTypeOf(String toolName) {
         ToolMethod tm = byName.get(toolName);
         return tm == null ? null : tm.getTarget().getClass().getName();

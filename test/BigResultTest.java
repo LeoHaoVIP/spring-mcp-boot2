@@ -24,10 +24,10 @@ public class BigResultTest {
             for (int i = 0; i < n; i++) {
                 Map<String, Object> r = new LinkedHashMap<String, Object>();
                 r.put("id", i);
-                r.put("mmsi", "413" + (100000 + i));
-                r.put("name", "浙岱渔" + i + "-ABCDEFGHIJ");
-                r.put("lon", 121.5 + i * 0.00001);
-                r.put("lat", 31.2 + i * 0.00001);
+                r.put("title", "示例新闻标题 " + i + "-ABCDEFGHIJ");
+                r.put("source", "示例来源");
+                r.put("publishedAt", "2026-12-06T07:00:00+08:00");
+                r.put("category", "tech");
                 list.add(r);
             }
             return list;

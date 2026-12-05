@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * 兼容性：泛型桥接方法、重载、Error、同类多实例、陌生 Bean。
- * 目标是"不重复注册、不崩、不误报"。
+ * 目的是"不重复注册、不崩、不误报"。
  */
 public class CompatTest {
 

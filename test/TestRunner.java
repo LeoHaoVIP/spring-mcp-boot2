@@ -18,28 +18,28 @@ public class TestRunner {
     public static void main(String[] args) throws Exception {
         ToolRegistry registry = new ToolRegistry(OM, 100000);
         new McpToolRegistrar(registry).postProcessAfterInitialization(new DemoTools(), "demoTools");
-        McpServer server = new McpServer(registry, "situation-awareness", "1.0.0");
+        McpServer server = new McpServer(registry, "weather-service", "1.0.0");
 
         System.out.println("### 已注册工具数: " + registry.size());
 
         print("1. initialize", server.handle(rpc(1, "initialize", params("protocolVersion", "2025-03-26"))));
         print("2. tools/list", server.handle(rpc(2, "tools/list", null)));
 
-        print("3. tools/call count_targets(type=ship)", server.handle(rpc(3, "tools/call",
-                params("name", "count_targets",
-                       "arguments", params("type", "ship")))));
+        print("3. tools/call get_weather(city=上海)", server.handle(rpc(3, "tools/call",
+                params("name", "get_weather",
+                       "arguments", params("city", "上海")))));
 
-        print("4. tools/call nearest_to_coast(默认参数)", server.handle(rpc(4, "tools/call",
-                params("name", "nearest_to_coast",
+        print("4. tools/call get_latest_news(默认参数)", server.handle(rpc(4, "tools/call",
+                params("name", "get_latest_news",
                        "arguments", params()))));
 
-        print("5. tools/call get_track(字符串数字需转 int)", server.handle(rpc(5, "tools/call",
-                params("name", "get_track",
-                       "arguments", params("targetId", "413123456", "hours", "2",
-                                           "maxPoints", 300)))));
+        print("5. tools/call search_news(字符串数字需转 int)", server.handle(rpc(5, "tools/call",
+                params("name", "search_news",
+                       "arguments", params("keyword", "AI", "limit", "3",
+                                           "offset", 0)))));
 
         print("6. 缺必填参数", server.handle(rpc(6, "tools/call",
-                params("name", "get_track", "arguments", params("hours", 1)))));
+                params("name", "search_news", "arguments", params("limit", 5)))));
 
         print("7. 未知工具", server.handle(rpc(7, "tools/call",
                 params("name", "no_such_tool", "arguments", params()))));

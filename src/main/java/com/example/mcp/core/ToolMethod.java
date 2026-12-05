@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 一个已注册的工具：目标对象 + 方法 + 参数元数据 + 对外定义。
+ * 一个已注册的工具：被调用对象 + 方法 + 参数元数据 + 对外定义。
  */
 public class ToolMethod {
 

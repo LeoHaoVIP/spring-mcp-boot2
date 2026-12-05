@@ -9,7 +9,7 @@ spring:
     mcp:
       server:
         enabled: true
-        name: demo-situation
+        name: demo-weather
         version: 1.0.0
         streamable-http:
           mcp-endpoint: /mcp

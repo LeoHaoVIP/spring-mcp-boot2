@@ -12,7 +12,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  *     mcp:
  *       server:
  *         enabled: true
- *         name: situation-awareness
+ *         name: weather-service
  *         version: 1.0.0
  *         streamable-http:
  *           mcp-endpoint: /mcp

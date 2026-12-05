@@ -26,9 +26,9 @@ java -cp "target/classes;examples/demo/resources;$(cat cp.txt)" com.example.mcp.
 启动成功会看到：
 
 ```
-MCP tool registered: count_targets
-MCP tool registered: nearest_to_coast
-MCP tool registered: get_track
+MCP tool registered: get_weather
+MCP tool registered: get_latest_news
+MCP tool registered: search_news
 Started DemoApplication in 3.4 seconds
 ```
 
@@ -67,7 +67,7 @@ npx @modelcontextprotocol/inspector
 ```json
 {
   "mcpServers": {
-    "situation": {
+    "weather": {
       "url": "http://127.0.0.1:18080/mcp"
     }
   }
@@ -81,7 +81,7 @@ npx @modelcontextprotocol/inspector
 ```json
 {
   "mcpServers": {
-    "situation": {
+    "weather": {
       "command": "npx",
       "args": ["-y", "mcp-remote", "http://127.0.0.1:18080/mcp"]
     }

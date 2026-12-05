@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 临界值与并发：目标是不崩、不脏、不泄漏。
+ * 临界值与并发：目的是不崩、不脏、不泄漏。
  */
 public class StressTest {
 
