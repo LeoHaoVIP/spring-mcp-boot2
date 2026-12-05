@@ -49,23 +49,60 @@ public class EdgeCaseTest {
     }
 
     public static void main(String[] args) {
+        int failed = 0;
+
         // 1. 循环引用（A -> B -> A）
         try {
             Map<String, Object> s = SchemaGenerator.forType(Node.class, Node.class);
             System.out.println("1. cyclic schema       : OK  " + s);
         } catch (StackOverflowError e) {
             System.out.println("1. cyclic schema       : FAIL StackOverflowError");
+            failed++;
         }
 
         ToolRegistry reg = new ToolRegistry(new ObjectMapper(), 10000);
         new McpToolRegistrar(reg).postProcessAfterInitialization(new Toolbox(), "tb");
-        System.out.println("2. registered tools    : " + reg.size() + "  (期望 4：big/ch/opt/noret)");
+        boolean sizeOk = reg.size() == 4;
+        System.out.println("2. registered tools    : " + reg.size() + "  (期望 4：big/ch/opt/noret)"
+                + (sizeOk ? "" : "  ❌"));
+        if (!sizeOk) {
+            failed++;
+        }
 
-        System.out.println("3. big(Double 123.45)  : " + call(reg, "big", "amount", Double.valueOf(123.45)));
-        System.out.println("4. ch(\"Z\")             : " + call(reg, "ch", "c", "Z"));
-        System.out.println("5. opt(\"hello\")        : " + call(reg, "opt", "v", "hello"));
-        System.out.println("6. opt(缺省)           : " + call(reg, "opt"));
-        System.out.println("7. noret()             : " + call(reg, "noret"));
+        String r3 = call(reg, "big", "amount", Double.valueOf(123.45));
+        System.out.println("3. big(Double 123.45)  : " + r3);
+        if (!r3.startsWith("ok ")) {
+            failed++;
+        }
+
+        String r4 = call(reg, "ch", "c", "Z");
+        System.out.println("4. ch(\"Z\")             : " + r4);
+        if (!r4.startsWith("ok ")) {
+            failed++;
+        }
+
+        String r5 = call(reg, "opt", "v", "hello");
+        System.out.println("5. opt(\"hello\")        : " + r5);
+        if (!r5.startsWith("ok ")) {
+            failed++;
+        }
+
+        String r6 = call(reg, "opt");
+        System.out.println("6. opt(缺省)           : " + r6);
+        if (!r6.startsWith("ok ")) {
+            failed++;
+        }
+
+        String r7 = call(reg, "noret");
+        System.out.println("7. noret()             : " + r7);
+        if (!r7.startsWith("ok ")) {
+            failed++;
+        }
+
+        if (failed > 0) {
+            System.out.println("=== " + failed + " 项失败 ===");
+            System.exit(1);
+        }
     }
 
     private static String call(ToolRegistry reg, String tool, Object... kv) {

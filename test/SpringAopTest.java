@@ -92,5 +92,9 @@ public class SpringAopTest {
                 + (isProxy ? "  ✅ 事务/缓存切面会生效" : "  ❌ 拿到的是原始 Bean，切面会失效"));
 
         ctx.close();
+
+        if (!isProxy) {
+            System.exit(1);
+        }
     }
 }

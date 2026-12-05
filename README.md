@@ -221,7 +221,7 @@ JDK 8 + Spring Boot 2.5.6，`--release 8 -parameters` 编译，全部为实跑�
 `test/` 下 9 个可独立运行的类，覆盖协议主链路、AOP 代理顺序、JDK 动态代理、循环引用、畸形请求、并发、超时、大结果。
 
 ```
-全部 9 类 通过，0 失败
+mvn test     # 9 个类全部跑一遍，任一失败构建就红
 ```
 
 三种测法（curl / 一键脚本 / MCP Inspector）、测试覆盖矩阵、以及为什么 AOP 顺序测试最重要：**[docs/TESTING.md](docs/TESTING.md)**
@@ -232,7 +232,7 @@ JDK 8 + Spring Boot 2.5.6，`--release 8 -parameters` 编译，全部为实跑�
 
 | 项 | 版本 |
 |---|---|
-| JDK | 8+（在 8 和 21 上验证过） |
+| JDK | 8+（JDK 8 上完整验证；更高版本以 `source/target 1.8` 编译） |
 | Spring Boot | 2.5.x（2.7.x 应该也行，未测） |
 | 编译 | **必须开 `-parameters`** |
 | 依赖 | 仅 `spring-boot-starter-web`，其余全是传递依赖 |

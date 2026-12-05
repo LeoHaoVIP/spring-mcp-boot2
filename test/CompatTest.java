@@ -140,6 +140,9 @@ public class CompatTest {
 
         System.out.println();
         System.out.println(problems == 0 ? "=== 兼容性全部通过 ===" : "=== " + problems + " 项需要关注 ===");
+        if (problems > 0) {
+            System.exit(1);
+        }
     }
 
     private static Map<String, Object> one(Object... kv) {
