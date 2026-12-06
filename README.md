@@ -1,5 +1,7 @@
 # spring-mcp-compat
 
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.leohaovip/spring-mcp-compat.svg)](https://central.sonatype.com/artifact/io.github.leohaovip/spring-mcp-compat)
+
 > **给不能加依赖的 Spring Boot 2.x / Java 8 项目加 MCP 能力。**
 >
 > 一个注解把现有方法变成 MCP 工具。零新增依赖、不引入第二个容器、注解对齐 Spring AI 2.x。
@@ -115,7 +117,20 @@ mvn install:install-file -Dfile=spring-mcp-compat-1.0.0.jar \
 
 它只依赖 `spring-boot-starter-web`（标了 `optional`），不会往你工程里拖新 jar。
 
-> 发布到 Maven Central 之后，这一条 `<dependency>` 就能直接从中央仓库解析，不用再手动安装。发版流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
+**已发布到 Maven Central**，上面那条 `<dependency>` 不需要任何额外配置。
+
+> 国内镜像（阿里云、腾讯云）同步有延迟，刚发布时可能拉不到。急着用可以临时声明一个直连仓库——`mirrorOf=central` 不会拦截别的 id：
+>
+> ```xml
+> <repositories>
+>     <repository>
+>         <id>central-direct</id>
+>         <url>https://repo1.maven.org/maven2</url>
+>     </repository>
+> </repositories>
+> ```
+
+发版流程见 [docs/PUBLISHING.md](docs/PUBLISHING.md)。
 
 **2. 加配置**
 

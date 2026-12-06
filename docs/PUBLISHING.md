@@ -1,18 +1,24 @@
 # 发布到 Maven Central
 
-## 现在能用的
+## 当前状态
 
-jar 已经挂在 [Releases](https://github.com/LeoHaoVIP/spring-mcp-compat/releases) 上，下载后装进本地仓库：
+`io.github.leohaovip:spring-mcp-compat:1.0.0` **已发布**。
 
-```bash
-mvn install:install-file -Dfile=spring-mcp-compat-1.0.0.jar \
-  -DgroupId=io.github.leohaovip -DartifactId=spring-mcp-compat \
-  -Dversion=1.0.0 -Dpackaging=jar
+- Central Portal 部署 ID：`ed18a7c8-aa57-4d50-86e4-bfb3de2e3e95`，状态 `PUBLISHED`
+- 仓库地址：<https://repo1.maven.org/maven2/io/github/leohaovip/spring-mcp-compat/>
+- 签名密钥：`DC75C198B78F8BE8E6E4335C50ACE1D3776B8390`
+
+使用者直接写依赖，不需要下载 jar：
+
+```xml
+<dependency>
+    <groupId>io.github.leohaovip</groupId>
+    <artifactId>spring-mcp-compat</artifactId>
+    <version>1.0.0</version>
+</dependency>
 ```
 
-内网、离线环境、私服分发都够用了。
-
-发到 Maven Central 之后，使用方才不需要下载 jar，直接写依赖即可。
+下面是从零配置发布环境的步骤，发下一个版本时照做。
 
 ---
 
